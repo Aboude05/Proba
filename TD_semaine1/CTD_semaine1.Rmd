@@ -1,8 +1,8 @@
----
+ ---
 title: "Séance de travaux pratiques 1"
 output:
-  html_document: default
   html_notebook: default
+  html_document: default
 ---
 
 ------------------------------------------------------------------------
@@ -44,35 +44,35 @@ Pour créer des vecteurs en R, on peut utiliser les fonctions `c()`, `seq()`, `r
 -   Utiliser la fonction `c()` pour definir des vecteurs. Commenter et compléter les codes suivants.
 
 ```{r}
-# comment 1
+# création d'un vecteur de caractère.
   x <- c("chat","chien", 0) #0 est automatiquement converti en 'character'
   x
 # calcule la longueur du vecteur x
-  change_moi(x)
+  length(x)
 ```
 
 ```{r}
-  # comment 2
+  # création d'un vecteur numérique.
   x <- c(1, 6, 7, 2)
   x
 
-  # comment 3  
+  # On teste si la class de x est bien numeric.  
   cat("x est il 'numeric' ? ", is.numeric(x), "\n")
   
   # calcule la somme des éléments de x
-  trouve_moi(x)
+  sum(x)
 ```
 
 -   Pour un vecteur d'entiers consécutifs, on peut utiliser la syntaxe `:`. Notons que `seq` permet de définir des séquences arbitraires. Commenter et compléter le code suivant.
 
 ```{r}
-  # comment 1
+  # Initialiser x à un vecteur de valeur entier de 1 à 10.
   x <- 1:10
   x
 
   # définit une suite allant de 1 a 10 avec un pas de 0.1  
   help(seq)
-  x <- seq(complete_moi)
+  x <- seq(from=1, to=10, by=0.1)
   x
 ```
 
@@ -85,7 +85,7 @@ Pour créer des vecteurs en R, on peut utiliser les fonctions `c()`, `seq()`, `r
   x
   
   # crée la séquence 1 2 1 2 1 2 
-  x <- rep(change_moi)
+  x <- rep(c(1,2), times = 3)
   x
 ```
 
@@ -96,7 +96,7 @@ Pour créer des vecteurs en R, on peut utiliser les fonctions `c()`, `seq()`, `r
   # et une boule orange 
   help(sample)
   urne <- c("blue", "blue", "orange")
-  x <- sample(urne, remplace_moi)
+  x <- sample(urne, 100, replace=TRUE)
 
   # comment 1
   help(table)
@@ -113,18 +113,19 @@ Commenter et compléter le code suivant.
 
 ```{r}
   n = 10000
-  # comment 1
-  x <- sample(1:8, n, complete_moi)
+  # Effectuer n tirages des nombres de 1 à 8
+  x <- sample(1:8, n, replace = TRUE, prob=1/1:8)
 
-  # comment 2
+  # Rounding à deux chiffres après la virgule.
+  help("round")
   round(table(x)/n, 2)
   
   # Arrondi à deux  décimales près des valeurs de probabilités 
   # de la loi théorique definie plus haut
-  cte_normalisation <- calcule_moi
+  cte_normalisation <- sum(1/1:8)
   round(1/(1:8)/cte_normalisation, 2)
   
-  # comment 4
+  # faire un data frame pour comparer les deux façon de calculer.
   df <- data.frame(round(table(x)/n, 2), 
                    round(1/(1:8)/cte_normalisation, 2))
   
@@ -137,25 +138,28 @@ Commenter et compléter le code suivant.
 
 ```{r}
 # valeur moyenne de x
-ici_la_reponse_attendue
+mean(x)
 
 # espérance de la loi = sum(i*p(x=i))
-un_petit_calcul_simplifie_la_reponse
+# Somme de 1 à 8 de i x 1/ci = 8/C
+8/cte_normalisation
 ```
 
 -   Une particularité très intéressante en R est de pouvoir représenter une condition par un vecteur logique (`logical`). Dans le vecteur `x` généré par le code précédent, on cherche à compter le nombre de 1 présents dans ce vecteur, puis le nombre de valeurs différentes de 1 dans ce vecteur. Commenter et compléter le code suivant.
 
 ```{r}
-  # comment 1
+  # On définit un vecteur de class logical(booléen)
   boo <- (x == 1)
   class(boo)
   
   # compte le nombre de 1 dans le vecteur x
-  sum(change_moi)
+  help("sum")
+  sum(boo)
   
   # compte le nombre de valeurs differentes de 1 dans le vecteur x 
   # la négation s'exprime par "!="
-  trouve_moi
+  sum(x != 1)
+  length(x) == sum(x != 1) + sum(boo)
 ```
 
 Voici un exemple de ce qu'il ne faut pas faire en R, bien que cela soit parfaitement correct d'un point de vue de la programmation.
@@ -189,7 +193,7 @@ Voici un exemple de ce qu'il ne faut pas faire en R, bien que cela soit parfaite
 
 ```{r}
   # On applique une fonction comptant le nombre d'apparition à chaque élément de x
-  # help(sapply)
+  help(sapply)
   tab <-  sapply(1:8, FUN = function(i){ change_moi })
 
   # comment 1 
