@@ -79,10 +79,10 @@ Pour créer des vecteurs en R, on peut utiliser les fonctions `c()`, `seq()`, `r
 -   La fonction `rep()` peut être utilisée pour définir des motifs répétés. Commenter et compléter le code suivant.
 
 ```{r}
-  # comment 1
+  # rep sert à répéter des valeurs pour construir un vecteur.
   help(rep)
   x <- rep(1:2, each = 3)
-  x
+  x # x = 1 1 1 2 2 2
   
   # crée la séquence 1 2 1 2 1 2 
   x <- rep(c(1,2), times = 3)
@@ -97,10 +97,11 @@ Pour créer des vecteurs en R, on peut utiliser les fonctions `c()`, `seq()`, `r
   help(sample)
   urne <- c("blue", "blue", "orange")
   x <- sample(urne, 100, replace=TRUE)
-
-  # comment 1
+  # A et C sont tous les 2 sans remises. Mais l'ordre de tirage compte, mais C quand   il compte pas.
+  # La fonction table compte combien de fois chaque valeur apparaît.
   help(table)
   table(x)
+  # Cette fonction sert trop après sample().
 ```
 
 -   La fonction `sample()` peut être utilisée pour échantillonner (ou simuler) une loi discrete à support fini. On souhaite effectuer $n$ tirages de la loi définie de la manière suivante, où le symbole $\propto$ signifie "proportionel à"
@@ -137,12 +138,27 @@ Commenter et compléter le code suivant.
 -   Calculer la valeur moyenne de l'échantillon et l'espérance de la loi théorique
 
 ```{r}
-# valeur moyenne de x
+# Valeur moyenne de l'échantillon (moyenne empirique des n tirages)
 mean(x)
 
-# espérance de la loi = sum(i*p(x=i))
-# Somme de 1 à 8 de i x 1/ci = 8/C
-8/cte_normalisation
+# Espérance de la loi théorique : E[X] = somme de i * p(X = i), pour i = 1..8
+# avec p(X = i) = (1/i) / C, où C = somme des 1/i (constante de normalisation)
+#
+# Calcul : E[X] = somme de i * (1/i) / C
+#               = somme de 1/C   (car i * 1/i = 1)
+#               = 8/C            (8 termes égaux à 1/C)
+#               ≈ 2.94
+
+# Méthode générale (valable pour toute loi discrète) :
+p <- (1/1:8) / cte_normalisation   # probabilités théoriques
+sum((1:8) * p)
+
+# Méthode simplifiée (propre à cette loi) :
+8 / cte_normalisation
+
+# La moyenne de l'échantillon est proche de l'espérance théorique
+# mais pas exactement égale, car elle dépend des tirages aléatoires.
+# Quand n augmente, elle se rapproche de l'espérance (loi des grands nombres).
 ```
 
 -   Une particularité très intéressante en R est de pouvoir représenter une condition par un vecteur logique (`logical`). Dans le vecteur `x` généré par le code précédent, on cherche à compter le nombre de 1 présents dans ce vecteur, puis le nombre de valeurs différentes de 1 dans ce vecteur. Commenter et compléter le code suivant.
@@ -192,47 +208,73 @@ Voici un exemple de ce qu'il ne faut pas faire en R, bien que cela soit parfaite
 -   Pour toute valeur $i$ allant de 1 à 8, calculer le nombre d'apparition de $i$ dans le vecteur `x`. Commenter et compléter le code suivant
 
 ```{r}
-  # On applique une fonction comptant le nombre d'apparition à chaque élément de x
-  help(sapply)
-  tab <-  sapply(1:8, FUN = function(i){ change_moi })
+# Pour chaque valeur i de 1 à 8, on compte le nombre d'apparitions de i dans x
+# x == i donne un vecteur de TRUE/FALSE, et sum() compte les TRUE
+help(sapply)
+tab <- sapply(1:8, FUN = function(i){ sum(x == i) })
 
-  # comment 1 
-  names(tab) <- 1:8
-  tab
+# On nomme les éléments du vecteur par les valeurs 1 à 8
+# pour savoir à quelle valeur correspond chaque effectif
+names(tab) <- 1:8
+tab
+
+# Vérification : on obtient les mêmes effectifs qu'avec table(x)
+table(x)
 ```
 
 -   On considère la suite finie $x_i = \sin(i)$, $i = 1,\dots,n = 123$. Combien de termes de cette suite sont plus grands que 1/2.
 
 ```{r}
-  # comment 1 : Ultimate Question of Life
+  # On calcule les 123 termes de la suite x_i = sin(i), i = 1, ..., 123
+  # sin() est vectorisée : elle s'applique directement au vecteur 1:123
   help(sin)
-  trouve_la_ligne_1
-  trouve_la_ligne_2
+  x_i <- sin(1:123)
+  
+  # x_i > 0.5 donne un vecteur de TRUE/FALSE,
+  # et sum() compte les TRUE, donc le nombre de termes plus grands que 1/2
+  sum(x_i > 0.5)
+  # [1] 42
 ```
 
 -   On effectue un million de tirages de valeurs entre 1 et 12 de sorte que la probabilité de chaque valeur $i$ est proportionnelle à $1/i$. Calculer la probabilité empirique (expérimentale) d'obtenir un nombre pair. Commenter et compléter le code suivant
 
 ```{r}
-  # comment 1
-  x <- sample(1:12, 1000000, complete_moi)
-
-  # comment 2
-  # Le reste de la division par 2 ("modulo 2") s'écrit "%% 2"
-  mean( condition_logique )
+  # On fait 1 000 000 de tirages parmi les valeurs 1 à 12.
+  # replace = TRUE est obligatoire : on tire un million de valeurs parmi 12         seulement.
+  # prob = 1/1:12 donne à chaque valeur i un poids proportionnel à 1/i
+  # (sample() normalise automatiquement les poids pour que leur somme vaille 1).
+  x <- sample(1:12, 1000000, replace = TRUE, prob = 1/1:12)
+  
+  # comment 2 :
+  # x %% 2 donne le reste de la division par 2 : 0 si le nombre est pair, 1 s'il est impair.
+  # x %% 2 == 0 donne un vecteur de TRUE (pair) / FALSE (impair).
+  # mean() d'un vecteur logique donne la proportion de TRUE,
+  # donc la probabilité empirique d'obtenir un nombre pair.
+  mean(x %% 2 == 0)
+  # ≈ 0.395
 ```
 
 -   Calculer la probabilité théorique pour qu'un tirage soit un nombre pair.
 
 ```{r}
-  # comment 1
-  quatre_lignes_de_code_au_max
+    # Probabilités théoriques : p(i) = (1/i) / C, avec C = somme des 1/i pour i = 1..12
+  # On divise par C pour que la somme des probabilités soit égale à 1
+  p <- (1/1:12) / sum(1/1:12)
+  
+  # Probabilité théorique d'obtenir un nombre pair :
+  # on sélectionne les probabilités des valeurs paires (2, 4, ..., 12) et on les additionne
+  sum(p[(1:12) %% 2 == 0])
+  # ≈ 0.395, à comparer avec la probabilité empirique mean(x %% 2 == 0)
 ```
 
 -   A combien de décimales près la valeur empirique est elle proche de la valeur théorique (utiliser `round`).
 
 ```{r}
-  # comment 1
-  trois_lignes_de_code_au_max
+    # On arrondit la valeur empirique et la valeur théorique à 1, 2, 3, 4 et 5 décimales,
+  # puis on compare : TRUE = les deux valeurs sont identiques à d décimales près
+  emp <- mean(x %% 2 == 0); theo <- sum(p[(1:12) %% 2 == 0])
+  sapply(1:5, function(d) round(emp, d) == round(theo, d))
+  # ex. [1]  TRUE  TRUE  TRUE FALSE FALSE   -> égales jusqu'à 3 décimales
 ```
 
 ##### Création de matrices
@@ -242,22 +284,42 @@ Pour créer des matrices en R, on peut utiliser les fonctions `matrix()`, `as.ma
 -   Créer une matrice `m` ayant 3 lignes et 4 colonnes telle que la première ligne ne contient que des 1, la deuxième ne contient que des 2 et la troisième ne contient que des 3. Commenter et compléter le code suivant
 
 ```{r}
-  # comment 1
-  x <- rep(1:3, 4)
+  # comment 1 :
+  # On crée un vecteur de 12 valeurs (3 lignes x 4 colonnes)
+  # où chaque valeur de 1 à 3 est répétée 4 fois de suite
+  x <- rep(1:3, each = 4)
   x
+  # [1] 1 1 1 1 2 2 2 2 3 3 3 3
   
-  # comment 2
+  # comment 2 :
+  # On range le vecteur x dans une matrice à 3 lignes.
+  # Le nombre de colonnes est déduit automatiquement : 12 / 3 = 4.
+  # byrow = TRUE : on remplit la matrice ligne par ligne
+  # (par défaut, R remplit colonne par colonne).
+  # Les 4 premiers éléments (1 1 1 1) forment la 1re ligne, etc.
   help(matrix)
-  m <- matrix(x, nrow = 3, byrow = complete_moi)
+  m <- matrix(x, nrow = 3, byrow = TRUE)
   m
+  #      [,1] [,2] [,3] [,4]
+  # [1,]    1    1    1    1
+  # [2,]    2    2    2    2
+  # [3,]    3    3    3    3
 ```
 
 -   Remplacer toutes les valeurs égales à 2 par des 4. Commenter et compléter le code suivant
 
 ```{r}
-  # comment 1
-  m[ m ==  2 ] <- change_me
+ # comment 1 :
+  # m == 2 compare chaque élément de la matrice à 2 et renvoie
+  # une matrice de TRUE/FALSE de même taille (TRUE là où la valeur vaut 2).
+  # m[ m == 2 ] sélectionne uniquement les éléments où la condition est TRUE,
+  # et <- 4 les remplace tous par 4 d'un coup (opération vectorisée, sans boucle).
+  m[ m == 2 ] <- 4
   m
+  #      [,1] [,2] [,3] [,4]
+  # [1,]    1    1    1    1
+  # [2,]    4    4    4    4
+  # [3,]    3    3    3    3
 ```
 
 -   Lire les données **BreastCancer** de la bibliothèque `mlbench` (à installer) et les convertir en matrice. Les données représentent des mesures effectuées sur des tumeurs du sein chez 699 patients. Les mesures sont associées aux diagnostics "benign" (bénin) ou "malignant" (grave). Exécuter le code suivant.
@@ -278,20 +340,40 @@ Pour créer des matrices en R, on peut utiliser les fonctions `matrix()`, `as.ma
 -   À l'aide des commandes `anyNA` ou `is.na`, tester l'existence de valeur manquantes dans la matrice `mat_bc`.
 
 ```{r}
-  # teste l'existence de valeur manquantes dans mat_bc
+  # On teste s'il existe au moins une valeur manquante (NA) dans la matrice mat_bc.
+  # anyNA() renvoie un seul TRUE ou FALSE :
+  # TRUE  = il y a au moins un NA
+  # FALSE = la matrice ne contient aucune valeur manquante
   help(anyNA)
-  complete_le_code
+  anyNA(mat_bc)
+  
+  # Même test avec is.na() :
+  # is.na(mat_bc) renvoie une matrice de TRUE/FALSE de même taille que mat_bc
+  # (TRUE là où la valeur est manquante), et any() vérifie s'il y a au moins un TRUE
+  any(is.na(mat_bc))
+  
+  # Nombre de valeurs manquantes (somme des TRUE)
+  sum(is.na(mat_bc))
 ```
 
 -   Calculer la valeur moyenne de la variable **Cell.size** pour les patientes. Combien de patientes ont une valeur \> 5 ? Combien de ces patientes ont des diagnostics "malignant" ?
 
 ```{r}
-  # comment 1 : moyenne de la variable "Cell.Size"
-  calcule_mean_cell.size_toi_meme
-
-  # comment 2 : Combien de patientes ont une valeur > 5
-  condition <-  mat_bc[,"Cell.size"] >  5
-  donne_la_reponse
+  # comment 1 : moyenne de la variable Cell.size
+  mean(mat_bc[, "Cell.size"])
+  
+  # comment 2 : nombre de patientes ayant une valeur de Cell.size > 5
+  # condition est un vecteur de TRUE/FALSE, sum() compte les TRUE
+  condition <- mat_bc[, "Cell.size"] > 5
+  sum(condition)
+  
+  # comment 3 : parmi ces patientes, combien ont un diagnostic "malignant" ?
+  # On garde les lignes où condition est TRUE et on regarde la colonne Class
+  # (dans la matrice, Class est codée 1 = benign, 2 = malignant)
+  sum(mat_bc[condition, "Class"] == 2)
+  
+  # ou, pour voir la répartition benign / malignant :
+  table(mat_bc[condition, "Class"])
 ```
 
 -   visualisation
@@ -303,14 +385,24 @@ Pour créer des matrices en R, on peut utiliser les fonctions `matrix()`, `as.ma
 -   Quelle est la probabilité qu'une patiente avec une valeur `Cell.size` \> 5 ait un diagnostic "malignant" ?
 
 ```{r}
-  # comment 3 : proportion de telles patientes ayant un diagnostic "malignant" ?
-  mean(trouve_ce_qui_faut_ecrire_ici)
+ # comment 3 : proportion de patientes avec Cell.size > 5 ayant un diagnostic "malignant"
+# mat_bc[condition, "Class"] : diagnostics des patientes ayant Cell.size > 5 uniquement
+# == 2 : TRUE si le diagnostic est "malignant" (codé 2 dans la matrice)
+# mean() d'un vecteur de TRUE/FALSE donne la proportion de TRUE,
+# c'est-à-dire une estimation de P(malignant | Cell.size > 5)
+mean(mat_bc[condition, "Class"] == 2)
 ```
 
 -   Afficher la loi empirique (histogramme) de la variable "Cell.size"
 
 ```{r}
-  plot(table(quelque_chose)/nrow(mat_bc), lwd = 4, col = "green4", ylab = "frequence")
+ # Loi empirique de la variable Cell.size :
+# table() compte le nombre de patientes pour chaque valeur de Cell.size (1 à 10),
+# on divise par nrow(mat_bc), le nombre total de patientes, pour obtenir des fréquences.
+# plot() d'un objet table trace un diagramme en bâtons.
+# lwd = 4 : épaisseur des bâtons, col : couleur, ylab : titre de l'axe vertical
+plot(table(mat_bc[, "Cell.size"]) / nrow(mat_bc),
+     lwd = 4, col = "green4", ylab = "frequence")
 ```
 
 -   On souhaite établir un test à partir de la variable "Cell.size" afin d'émettre un diagnostic `benign` ou `malignant`. Pour un seuil donné, on dira qu'un test est **positif** si **"Cell.size" \> seuil**. On dira qu'un test positif est un **faux positif** si le diagnostic est "benign".
@@ -318,40 +410,61 @@ Pour créer des matrices en R, on peut utiliser les fonctions `matrix()`, `as.ma
 -   Décrire la probabilité qu'un test soit un **faux positif** et la probabilité la probabilité qu'un test soit un **vrai positif** comme des probabilités conditionnelles. Calculer ces probabilités pour un seuil égal à 5.
 
 ```{r}
-  # comment 1: definition du test 
-    positif =  definit_moi_booleen
-
-  # comment 2: calcul des probabilités 
-    taux_faux_positif = mean(complete_la)
-    cat("taux de faux positifs: ", taux_faux_positif ,"\n")
-    
-    taux_vrai_positif = mean(mean(complete_ici))
-    cat("taux de vrais positifs: ",  taux_vrai_positif,"\n")
+  # comment 1 : définition du test
+  # positif est un vecteur de TRUE/FALSE : TRUE si Cell.size > seuil (test positif)
+  seuil <- 5
+  positif <- mat_bc[, "Cell.size"] > seuil
+  
+  # comment 2 : calcul des probabilités
+  # Taux de faux positifs = P(test positif | benign)
+  # On garde uniquement les patientes benign (Class == 1)
+  # et on calcule la proportion de tests positifs parmi elles
+  taux_faux_positif <- mean(positif[mat_bc[, "Class"] == 1])
+  cat("taux de faux positifs: ", taux_faux_positif, "\n")
+  
+  # Taux de vrais positifs = P(test positif | malignant)
+  # On garde uniquement les patientes malignant (Class == 2)
+  # et on calcule la proportion de tests positifs parmi elles
+  taux_vrai_positif <- mean(positif[mat_bc[, "Class"] == 2])
+  cat("taux de vrais positifs: ", taux_vrai_positif, "\n")
 
 ```
 
 -   Représenter graphiquement le taux de vrais positifs en fonction du taux de faux positifs, pour toutes les valeurs de seuil comprises entre 0 et 11.
 
 ```{r}
-  # 
-  theta = seq(0, 11)
-  
-  res = NULL
-  
-  for (seuil in theta) {
-    positif =  remplace_moi > seuil 
-    res = rbind(res, c( taux_de_faux_positif_a_definir,
-           taux_de_vrai_positif_a_definir))
-  }
-                
-  plot(res, 
-       lwd = 4, type = "l",
-       col = "darkblue",
-       xlab ="TFP", ylab = "TVP", main = "ROC")
-   points(res, 
+  # theta : les seuils testés, de 0 à 11
+theta <- seq(0, 11)
+
+# res : matrice vide qui contiendra, pour chaque seuil,
+# une ligne (taux de faux positifs, taux de vrais positifs)
+res <- NULL
+
+for (seuil in theta) {
+  # Test positif si Cell.size > seuil
+  positif <- mat_bc[, "Cell.size"] > seuil
+
+  # On ajoute une ligne à res avec rbind() :
+  # - TFP = P(test positif | benign)    : proportion de positifs chez les benign (Class == 1)
+  # - TVP = P(test positif | malignant) : proportion de positifs chez les malignant (Class == 2)
+  res <- rbind(res, c(mean(positif[mat_bc[, "Class"] == 1]),
+                      mean(positif[mat_bc[, "Class"] == 2])))
+}
+
+# Courbe ROC : taux de vrais positifs (TVP) en fonction du taux de faux positifs (TFP)
+# plot() trace la 1re colonne de res en abscisse et la 2e en ordonnée
+plot(res,
+     lwd = 4, type = "l",
+     col = "darkblue",
+     xlab = "TFP", ylab = "TVP", main = "ROC")
+
+# On ajoute un point pour chaque seuil
+points(res,
        pch = 19,
        col = "darkblue")
-  abline(0,1)
+
+# Diagonale y = x : performance d'un test qui répondrait au hasard
+abline(0, 1)
 ```
 
 ##### Création de listes
@@ -363,23 +476,39 @@ Pour créer une liste, on peut utiliser la fonction `list()`. Les arguments list
 -   On souhaite constituer une liste de longueur 2 contenant des vecteurs nommés "cell_size" et "mitoses". Commenter et compléter le code suivant.
 
 ```{r}
-  # comment 1
+  # comment 1 : simulation de deux variables pour 100 patientes fictives
+  # x1 : 100 tirages d'une loi log-normale (valeurs positives, continues, asymétriques)
+  #      de paramètres meanlog = 3 et sdlog = 1.7 (moyenne et écart-type de log(x1))
+  # x2 : 100 tirages avec remise d'entiers entre 1 et 20 (loi uniforme discrète)
   x1 <- rlnorm(100, mean = 3, sd = 1.7)
-  x2 <- sample(1:20, 100, rep = TRUE) 
+  x2 <- sample(1:20, 100, rep = TRUE)
   
-  # comment 2
-  my_data <- list(cell_size = x1, change_moi)
+  # comment 2 : création d'une liste de longueur 2
+  # Chaque élément est nommé : "cell_size" contient x1 et "mitoses" contient x2
+  # summary() d'une liste donne, pour chaque élément, sa longueur, sa classe et son mode
+  my_data <- list(cell_size = x1, mitoses = x2)
   summary(my_data)
+  #           Length Class  Mode
+  # cell_size 100    -none- numeric
+  # mitoses   100    -none- numeric
 ```
 
 -   Utiliser la commande `summary` pour donner un résumé de la variable `mitose`
 
 ```{r}
-  # comment 1
-
-  summary( change_me$mitoses )
-  summary( change_me$mit ) # ce n'est pas recommandé
-  summary( change_me[[2]])
+  # comment 1 : résumé statistique de la variable mitoses
+  # (minimum, 1er quartile, médiane, moyenne, 3e quartile, maximum)
+  
+  # Accès par le nom complet avec $ : méthode recommandée
+  summary(my_data$mitoses)
+  
+  # Accès par un nom abrégé : $ accepte un début de nom s'il n'y a pas d'ambiguïté
+  # (correspondance partielle) -> déconseillé, risque d'erreur si la liste change
+  summary(my_data$mit)
+  
+  # Accès par la position : mitoses est le 2e élément de la liste
+  # -> fonctionne, mais dépend de l'ordre des éléments
+  summary(my_data[[2]])
 ```
 
 -   Lorsque les arguments sont des vecteurs de même longueur, vérifier que l'on peut créer une liste sous le format "data.frame" (tableau de données). Dans ce cas, il est possible d'appliquer des fonctions spécificiques à l'analyse des tableaux de données.
@@ -397,14 +526,17 @@ Une fonction est une partie de code recevant une ou plusieurs informations à pa
 -   Créer une fonction `f(x)` prenant en entrée un vecteur numérique et retournant une liste contenant la moyenne et l'écart type de `x` (fonctions `mean`, `sd`). Commenter et compléter le code suivant.
 
 ```{r}
-f <-function(x){
-  # description  
-  
-  # comment 1
+f <- function(x){
+  # description : prend en entrée un vecteur numérique x
+  # et renvoie une liste contenant sa moyenne et son écart-type
+
+  # comment 1 : vérification de l'entrée
+  # si x n'est pas numérique, la fonction s'arrête avec un message d'erreur
   if (!is.numeric(x)) stop("x must be numeric. \n")
-  
-  # comment 2
-  object <- list( complete_moi )
+
+  # comment 2 : on crée une liste à deux éléments nommés
+  # "moyenne" contient la moyenne de x, "ecart_type" son écart-type
+  object <- list(moyenne = mean(x), ecart_type = sd(x))
   return(object)
 }
 ```
@@ -412,9 +544,16 @@ f <-function(x){
 -   Appliquer la fonction `f(x)` à un vecteur contenant $n = 10000$ valeurs tirées selon la loi $Poisson(2)$.
 
 ```{r}
- # comment 1
- help("rpois")
+# comment 1 : on tire n = 10000 valeurs selon une loi de Poisson de paramètre 2
+# rpois(n, lambda) : n = nombre de tirages, lambda = paramètre de la loi
+help("rpois")
+x <- rpois(10000, lambda = 2)
 
- x <- change_moi
- f(x)
+# On applique f : on obtient la moyenne et l'écart-type de l'échantillon
+f(x)
+# $moyenne
+# [1] 2.0031      (environ)
+#
+# $ecart_type
+# [1] 1.4119      (environ)
 ```
