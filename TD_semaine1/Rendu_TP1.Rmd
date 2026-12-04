@@ -1,0 +1,380 @@
+---
+title: "Rendu Travaux Pratiques 1"
+output:
+  pdf_document: default
+  html_notebook: default
+  html_document: default
+---
+
+** **
+
+#### Règles de rendu
+
+* Chaque TP donne lieu à un bref compte-rendu portant sur certaines questions posées dans l'énoncé du TPs.
+
+* Le compte-rendu doit être complété à partir du texte de l'énoncé. Les codes R doivent être inclus dans le texte du compte-rendu (menu **Insert**) et commentés avec précision. **Les commentaires compteront pour une part importante dans la note**.
+
+* Le compte-rendu doit être déposé **sur Moodle à la fin de la séance de TP : 10h10 dernier délai**. Les rendus en retard seront fortement pénalisés.  
+
+* Le compte-rendu doit être déposé **sur Moodle au format PDF**. Utiliser la fonction **Preview** ou **knitr** du menu de rstudio pour obtenir le document au format souhaité. **Les fichiers "source" (Rmd) ne seront pas acceptés par les correcteurs**.
+
+
+
+** **
+
+#### Création de vecteurs  
+
+
+
+* Utiliser la fonction `c()` pour definir des vecteurs. Commenter et compléter les codes suivants.
+
+```{r}
+# Création d'un vecteur de caractère.
+  x <- c("chat","chien", 0) # 0 est transformer en caractère automatiquement
+  x
+# calcule la longueur du vecteur x
+  length(x)
+```
+
+
+* Pour un vecteur d'entiers consécutifs, on peut utiliser la syntaxe `:`. Notons que `seq` permet de définir des séquences arbitraires. Commenter et compléter le code suivant.
+
+```{r}
+  # Initialiser x à un vecteur de valeur entier de 1 à 10.
+  x <- 1:10
+  x
+  
+  # définit une suite allant de 1 a 10 avec un pas de 0.2  
+  x <- seq(from=1, to=10, by=0.2)
+  x
+```
+
+
+* La fonction `rep()` peut être utilisée pour définir des motifs répétés. Commenter et compléter le code suivant.
+
+```{r}
+  # On a utilisé la fonction rep() pour avec l'argument each pour dire qu'on veut répeter chaque élement de 1:2 3 fois
+  help(rep)
+  x <- rep(1:2, each = 3)
+  x
+  
+  # crée la séquence 1 2 1 2 1 2 
+  x <- rep(1:2, times = 3)
+  x
+```
+
+* La fonction `sample()` peut être utilisée pour effectuer un tirage dans une urne avec ou sans replacement. Commenter et compléter le code suivant.
+
+```{r}
+  # Effectuer 100 tirages dans une urne contenant deux 'boules' bleues 
+  # et une boule orange 
+  # help(sample)
+  urne <- c("blue", "blue", "orange")
+  x <- sample(urne, 100, replace = TRUE)
+  # On a ajouté replace = TRUE parce qu'on veut faire 100 tirages dans une urne qui contient 3 boules seulement.  
+  # La fonction table compte combien de fois chaque valeur apparaît.
+  # help(table)
+  table(x)
+  # calcule la probabilité d'avoir tiré 33 boules oranges
+  dbinom(33, size = 100, prob = 1/3)
+  # B(100, 1/3) parce qu'on veut l'orange 33 fois dans 1/3 pour chaque fois.
+```
+
+
+*  La fonction `sample()` peut être utilisée pour échantillonner (ou simuler) une loi discrete à support fini  telle que la probabilité de chaque valeur $i$ (de 1 à 8) est proportionnelle à $1/i$. Commenter et compléter le code suivant.
+
+```{r}
+  n = 10000
+  # prob = 1/1:8 parce qu'on a dit que la prob est prop à 1/i
+  x <- sample(1:8, n, replace = TRUE, prob = 1/1:8)
+
+  # Rounding à deux chiffres après la virgule.
+  round(table(x)/n, 2)
+  
+  # Arrondi à deux  décimales près des valeurs de probabilités 
+  # de la loi théorique definie plus haut
+  cte_normalisation <- sum(1/1:8)
+  round(1/(1:8)/cte_normalisation, 2)
+  
+  # comment 4
+  df <- data.frame(round(table(x)/n, 2), 
+                   round(1/(1:8)/cte_normalisation, 2))
+  
+  colnames(df) = c("x","sample", "theorie")
+   
+  df
+```
+
+* Calculer la valeur moyenne de l'échantillon et l'espérance de la loi théorique
+
+```{r}
+# valeur moyenne de x
+mean(x)
+
+# espérance de la loi = sum(i*p(x=i))
+# p(x=i) = (1/i) / c
+# i * p(x = i) = 1/c
+# sum(i*p(x=i)) = 8/c
+8/cte_normalisation
+```
+
+
+* Commenter et compléter le code suivant.
+
+```{r}
+  # Création d'un vecteur de valeurs booléen TRUE OR FALSE, condition x == 1.
+  boo <- (x == 1)
+  class(boo)
+  
+  # compte le nombre de 1 dans le vecteur x
+  sum(x == 1)
+  
+  # compte le nombre de valeurs differentes de 1 dans le vecteur x 
+  # la négation s'exprime par "!="
+  sum(x != 1)
+  length(x) == sum(x == 1) + sum(x != 1) # On peut vérifier ici que le nombre des élements de x = 1 et != 1 sont égales au longeurs du vecteur x, donc la résultat est vrai.
+```
+
+
+* Pour toute valeur $i$ allant de 1 à 8, calculer le nombre d'apparition de $i$ dans le vecteur `x`. Commenter et compléter le code suivant
+
+
+```{r}
+  # On applique une fonction comptant le nombre d'apparition à chaque élément de x
+  # help(sapply)
+  tab <-  sapply(1:8, FUN = function(i){ sum(x == i) })
+
+  # comment 1 
+  names(tab) <- 1:8
+  tab
+```
+
+
+* On considère la suite finie $x_i = \sin(i)$, $i = 1,\dots,n = 123$. Combien de termes de cette suite sont plus grands que 1/2.  
+
+```{r}
+  # comment 1 : Ultimate Question of Life
+  # help(sin)
+  x_i = sin(1:123)
+  sum(x_i > 0.5)
+```
+
+
+
+* On effectue un million de tirages de valeurs entre 1 et 12 de sorte que la probabilité de chaque valeur $i$ est proportionnelle à $1/i$. Calculer la probabilité empirique (expérimentale) d'obtenir un nombre pair. Commenter et compléter le code suivant
+
+```{r}
+  # Comme avant, on utilise sample() avec replace et prob = 1/1:12 parce que c'est prop, on normalise après.
+  x <- sample(1:12, 1000000, replace = TRUE, prob = (1/1:12)/sum(1/1:12))
+
+  # Le reste de la division par 2 ("modulo 2") s'écrit "%% 2"
+  # x %% 2 == 0 est un vecteur logique, en plus mean() va donner la moyenne empirique de TRUE => celle d'obtenir un nombre pair
+  mean( x%%2 == 0 )
+```
+
+
+
+* Calculer la probabilité théorique pour qu'un tirage soit un nombre pair. 
+
+```{r}
+  # Probabilités théoriques : p(i) = (1/i) / C, avec C = somme des 1/i pour i = 1..12
+  # On divise par C pour que la somme des probabilités soit égale à 1
+  p <- (1/1:12) / sum(1/1:12)
+  
+  # Probabilité théorique d'obtenir un nombre pair :
+  # on sélectionne les probabilités des valeurs paires (2, 4, ..., 12) et on les additionne
+  sum(p[(1:12) %% 2 == 0])
+```
+
+* A combien de décimales près la valeur empirique est elle proche de la valeur théorique  (utiliser `round`). 
+```{r}
+  # 3 chiffres décimales près.
+  emp <- mean(x %% 2 == 0)
+  theo <- sum(p[(1:12) %% 2 == 0])
+  round(emp, 3) == round(theo, 3)
+```
+
+##### Création de matrices
+
+* Créer une matrice `m` ayant 3 lignes et 4 colonnes telle que la première ligne ne contient que des 1, la deuxième ne contient que des 2 et la troisième ne contient que des 3. 
+
+```{r}
+  # Création d'un vecteur 1 1 1 1 2 2 2 2 3 3 3 3 4 4 4 4
+  x <- rep(1:3, each = 4)
+  x
+  
+  # Ici on écrit byrow = TRUE pour préciser que la matrice est remplit ligne par ligne.
+  # help(matrix)
+  m <- matrix(x, nrow = 3, byrow = TRUE)
+  m
+```
+ 
+* Remplacer toutes les valeurs égales à 2 par des 4. Commenter et compléter le code suivant
+  
+```{r}  
+  # m == 2 compare chaque élement du matrice par 2 et renvoie une matrice de TRUE/FALSE et on change que les élements où la condition est TRUE.
+  m[ m ==  2 ] <- 4
+  m
+```
+
+* Exécuter le code suivant.
+
+```{r}
+  #install.packages("mlbench")
+  library('mlbench')
+  # help(BreastCancer)
+
+  # charge les données en mémoire et visualise les premières lignes
+  data(BreastCancer)
+  head(BreastCancer)
+
+  # crée une matrice à partir du tableau de données "BreastCancer"
+  mat_bc <- data.matrix(BreastCancer)
+```
+
+* À l'aide des commandes `anyNA` ou `is.na`, tester l'existence de valeur manquantes  dans la matrice `mat_bc`.
+
+```{r}
+  # teste l'existence de valeur manquantes dans mat_bc
+  # help(anyNA)
+  anyNA(mat_bc)
+```
+
+* Calculer la valeur moyenne de la variable **Cell.size** pour les patientes. Combien de patientes ont une valeur > 5 ? Combien de ces patientes ont des diagnostics "malignant" ?
+
+ 
+```{r}
+  # comment 1 : moyenne de la variable "Cell.Size"
+  mean(mat_bc[, "Cell.size"])
+
+  # comment 2 : Combien de patientes ont une valeur > 5
+  condition <-  mat_bc[,"Cell.size"] >  5
+  sum(condition)
+  # condition est un vecteur de TRUE/FALSE, pour avoir le nombre de patient ont une valeur > 5, on fait juste sum(condition) qui donne combien de fois on a TRUE dans condition.
+```
+
+
+
+* Quelle est la probabilité qu'une patiente avec une valeur `Cell.size` > 5 ait un diagnostic "malignant" ?
+
+
+```{r}
+  # comment 3 : proportion de telles patientes ayant un diagnostic "malignant" ?
+  # c'est une prob conditionnelle, p(Cell.size > 5 | malignant)
+  mean(mat_bc[condition, "Class"] == 2)
+```  
+
+* Afficher la loi empirique (histogramme) de la variable "Cell.size"
+
+```{r}
+  plot(table(mat_bc[, "Cell.size"])/nrow(mat_bc), lwd = 4, col = "green4", ylab = "frequence")
+```
+
+
+*  Décrire la probabilité qu'un test soit un **faux positif** et la probabilité la probabilité qu'un test soit un **faux negatif** (valeur en dessous du seuil avec diagnostic "malignant") comme des probabilités conditionnelles. Calculer ces probabilités pour un seuil égal à 5.
+
+```{r}
+  # comment 1: definition du test 
+  # positif un vecteur booleen 
+  seuil = 5
+    positif = mat_bc[, "Cell.size"] > seuil
+
+  # comment 2: calcul des probabilités 
+    taux_faux_positif = mean(positif[mat_bc[, "Class"] == 1]) # 1 ça veut dire benign
+    cat("taux de faux positifs: ", taux_faux_positif ,"\n")
+    
+    taux_faux_negatif = mean(positif[mat_bc[, "Class"] == 2])
+    cat("taux de faux negatifs: ",  taux_faux_negatif,"\n")
+
+```
+
+  
+* Représenter graphiquement le taux de faux négatifs en fonction du taux de faux positifs, pour toutes les valeurs de seuil comprises entre 1 et 10.  
+
+```{r}
+  # 
+  theta = seq(1, 10)
+  
+  res = NULL
+  
+  for (seuil in theta) {
+    positif =  mat_bc[, "Cell.size"] > seuil 
+    negatif = !positif
+    res = rbind(res, c(mean(mat_bc[positif, "Class"] == 1),
+           mean(mat_bc[negatif, "Class"] == 2)))
+  }
+                
+  plot(res, 
+       lwd = 4, type = "l",
+       col = "darkblue",
+       xlab ="TFP", ylab = "TFN", main = "ROC")
+   points(res, 
+       pch = 19,
+       col = "red")
+```
+
+
+
+
+##### Création de listes
+
+* On souhaite constituer une liste de longueur 2 contenant des vecteurs nommés "cell_size" et "mitoses".  Commenter et compléter le code suivant.
+
+
+```{r}
+  # x1 : 100 tirages de la loi log-normal
+  # x2 : 100 tirages avec remise d'entiers entre 1 et 20
+  x1 <- rlnorm(100, mean = 3, sd = 1.7)
+  x2 <- sample(1:20, 100, rep = TRUE) 
+  
+  # Chaque élément est nommé : "cell_size" contient x1 et "mitoses" contient x2
+  # summary() d'une liste donne, pour chaque élément, sa longueur, sa classe et son mode
+  my_data <- list(cell_size = x1, mitoses = x2)
+  summary(my_data)
+```
+
+
+
+* Utiliser la commande `summary` pour donner un résumé de la variable `mitose` 
+
+```{r}
+  
+  # 3 méthodes pour accéders au champs mitoses de la liste my_data
+  summary( my_data$mitoses )
+  summary( my_data$mit ) # ce n'est pas recommandé, parce que on utilise un nom abrégé, s'il y a autre qui est le même ça pose des problèmes.
+  summary( my_data[[2]])
+```
+
+
+
+##### Création de fonctions
+
+
+* Créer une fonction `f(x)` prenant en entrée un vecteur numérique et retournant une liste contenant la moyenne et l'écart type de `x` (fonctions `mean`, `sd`).  Commenter et compléter le code suivant.
+
+
+```{r}
+f <-function(x){
+  # description  
+  # prend en entrée un vecteur numérique
+  # Retourne une liste contenant la moyenne et l'écart type de x
+  # ici on teste si l'argument donnée à la fonction est bien un vecteur numerique.
+  if (!is.numeric(x)) stop("x must be numeric. \n")
+  
+  # "moyenne" contient mean(x) et "ecart_type" contient sd(x)
+  object <- list(moyenne = mean(x), ecart_type = sd(x))
+  return(object)
+}
+```
+
+
+* Appliquer la fonction `f(x)` à un vecteur contenant $n = 10000$ valeurs tirées selon la loi $Poisson(4)$.
+
+```{r}
+ # comment 1
+ # help("rpois")
+# rpois(n,lambda), n = 10000 et lambda est égale à 4 comme demandé. Cette fonction va faire une tirage selon la loi du poisson. P(10000, 4)
+ x <- rpois(10000, lambda = 4)
+ f(x)
+```
+

@@ -257,7 +257,7 @@ table(x)
 -   Calculer la probabilité théorique pour qu'un tirage soit un nombre pair.
 
 ```{r}
-    # Probabilités théoriques : p(i) = (1/i) / C, avec C = somme des 1/i pour i = 1..12
+  # Probabilités théoriques : p(i) = (1/i) / C, avec C = somme des 1/i pour i = 1..12
   # On divise par C pour que la somme des probabilités soit égale à 1
   p <- (1/1:12) / sum(1/1:12)
   
