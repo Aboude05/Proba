@@ -264,24 +264,32 @@ detach(tit_train)
 
 ```{r}
 
-# help: for (i in 1:n){ body }
-  pred <- NULL
-  n <- nrow(tit_train)
+# Initialisation d'un vecteur vide qui stockera la probabilité de survie prédite pour chaque passager
+pred <- NULL
+
+# Récupération du nombre total de passagers dans l'ensemble d'apprentissage
+n <- nrow(tit_train)
+
+# Boucle : on parcourt chaque passager i de 1 jusqu'à n pour calculer la probabilité associée à son profil
+for (i in 1:n){
   
-# Commenter la boucle ligne par ligne  
-  for (i in 1:n){
-    #
-    passenger <- tit_train[i,]  
-    
-    #
-    bool <- tit_train$gender == passenger$gender & tit_train$child == passenger$child & quelque_chose_de_plus
-    
-    #
-    pred[i] <- mean(tit_train$survived[bool])
-  }
+  # Étape 1 : On extrait toute la ligne i pour isoler les caractéristiques du passager actuel
+  passenger <- tit_train[i,]  
   
- # résumé des valeurs de prédiction  
- summary(pred)
+  # Étape 2 : On cherche tous les passagers du tableau qui partagent exactement les mêmes caractéristiques
+  #           que le passager i sur 3 critères : sexe (gender), âge (child) et 3e classe (class3).
+  #           On obtient un vecteur de TRUE (même profil sur les 3 critères) et FALSE (profil différent).
+  bool <- tit_train$gender == passenger$gender & 
+          tit_train$child == passenger$child & 
+          tit_train$class3 == passenger$class3
+  
+  # Étape 3 : On filtre la colonne 'survived' avec [bool] pour ne garder que les passagers de ce même groupe
+  #           (parmi les 2 x 2 x 2 = 8 profils possibles), puis on calcule leur proportion moyenne de survie.
+  pred[i] <- mean(tit_train$survived[bool])
+}
+
+# Affiche les statistiques descriptives des probabilités obtenues (minimum, quartiles, médiane, moyenne, maximum)
+summary(pred)
 ```
 
 
@@ -290,7 +298,7 @@ detach(tit_train)
 ```{r}
 # accuracy
 
-  accuracy <- sum(tit_train$survived ==  logical_qui_que_quoi) /nrow(tit_train)
+  accuracy <- sum(tit_train$survived ==  (pred > 0.5)) /nrow(tit_train)
   cat("Accuracy: ", accuracy,"\n")
 
   # test
