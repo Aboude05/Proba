@@ -1,0 +1,355 @@
+---
+title: "Séance de travaux pratiques 2"
+output:
+  html_document: default
+  html_notebook: default
+---
+
+
+** **
+
+**IMPORTANT** : Cet énoncé est un document de travail interactif personnel **qui ne doit pas être rendu**. Le **compte-rendu de TP est un document séparé** et seul **le compte-rendu doit être déposé dans Moodle à la prochaine séance** au format PDF. 
+
+En vue de cette prochaine séance il est fortement conseillé **de préparer le TP** pour le réussir et pour **déposer le compte-rendu** dans de bonnes conditions. La préparation consiste à lire l'intégralité du TP, à en comprendre les principales étapes et celles nécessitant des recherches dans l'aide du programme. 
+
+Pour un être humain non-expert et sans aide artificielle, le temps estimé pour réaliser ce TP est de deux à trois heures. Il faut gérer son temps le mieux possible. La préparation et une bonne organisation pendant le TP sont essentielles. 
+
+
+** **
+
+#### Objectif
+
+L'objectif de cette séance de travaux pratiques est de se familiariser avec l'analyse d'un jeu de données et de calculer des probabilités conditionnelles très simples. Le TP s'appuie sur une version du [défi "titanic"](https://www.kaggle.com/c/titanic), dont le but est de prédire le plus précisement possible la survie d'un passager lors du naufrage du Titanic.
+
+Le [naufrage du RMS Titanic](https://fr.wikipedia.org/wiki/Titanic) est l'un des naufrages les plus dramatiques de l'histoire de la navigation. Le 15 avril 1912, lors de son voyage inaugural, le Titanic coule après avoir heurté un iceberg, tuant 1502 des 2224 passagers et membres d'équipage. Cette tragédie a choqué la communauté internationale et conduit à l'amélioration des règles de sécurité pour les navires.
+
+L'une des raisons du nombre de décès était qu'il n'y avait pas assez de canots de sauvetage pour les passagers et l'équipage. Certains groupes de personnes ont eu plus de chances de survivre que d'autres. Dans cette séance, nous analyserons les profils des personnes susceptibles de survivre au naufrage du Titanic. 
+
+Des données d'apprentissage (**titanic_train**) contiennent les profils et l'information de survie de 1037 passagers. Les données du TP se trouvent dans le fichier `titanic_train.rda`. Elles peuvent être chargée en mémoire à l'aide de la commande `load` ou en cliquant sur l'icone dans l'onglet **Files**.  
+
+ Il est demandé de compléter certains codes en utilisant l'aide en ligne du programme avec la commande `help()`. 
+
+**Tous les codes rendus devront être commentés et les commentaires compteront pour une par importante dans la note**.
+
+#### Exercice 1
+
+* Lire les données de survie du naufrage du **Titanic**. Les données sont contenues dans le tableau de données `titanic_train`. Ce tableau contient des informations relatives à 1037 passagers, notamment la survie de ces passagers. 
+
+```{r}
+# help: data
+tit_train <- titanic_train
+```
+
+Les données se présentent de la manière suivante
+```{r}
+# help: head, View 
+head(tit_train)
+```
+
+Chaque ligne représente un passager et neuf colonnes indiquent le profil du passager. Dans ce jeu de données, toutes les colonnes contiennent des variables binaires indiquant la réalisation des événements suivants :
+
+- survived : le passager a survécu
+- child : le passager était un enfant
+- adult : le passager était un adulte
+- elder : le passager était une personne agée
+- family : le passager voyageait avec ses enfants ou ses parents
+- gender : le passager était un homme
+- class1 : le passager voyageait en classe 1.
+- class2 : le passager voyageait en classe 2.
+- class3 : le passager voyageait en classe 3.
+
+* À partir de l'ensemble d'apprentissage, donner les probabilités de chacun des événements décrits dans la liste ci-dessus.  Arrondir les résultats à 2 décimales. 
+
+```{r}
+# help: apply, mean, round
+
+prob <- apply(tit_train, MARGIN = 2, FUN = mean) # On met MARGIN = 2 pour faire par colonnes. et la fonction mean pour faire la moyenne empirique.
+
+round(prob, 2)
+```
+
+
+* Vérifier que l'on peut obtenir le résultat à l'aide du "pipe" de R, nécessitant la  bibliothèque `magrittr`. Cette instruction est similaire au **pipe** d'unix/linux. Elle transmet un objet à une fonction ou une expression. L'object est alors pris comme le premier argument de la fonction.
+
+```{r}
+# help: magrittr
+library(magrittr)
+tit_train %>% apply(MARGIN = 2, FUN = mean) %>% round(2) # %>% : ce symbole signifie la pipe en R. (Comme | dans le terminal)
+```
+
+
+
+* Calculer la probabilité de survie sachant que l'on était un homme (`gender == 1`) ou une femme (`gender == 0`).
+
+```{r}
+# help: list
+# help: cat
+
+cat("Probabilité de survie d'un homme :\n")
+mean(tit_train$survived[tit_train$gender == 1]) 
+
+cat("Probabilité de survie d'une femme :\n")
+tit_train$survived[tit_train$gender != 1] %>% mean
+```
+
+
+
+
+* Vérifier votre résultat avec une représentation des données par un diagramme en barre (rien à compléter). 
+
+```{r}
+# help: factor
+# help: plot
+
+# c'est quand même plus court
+sex <- tit_train$gender
+
+# ah oui, femme et homme en anglais c'est comme ca.
+sex[tit_train$gender == 0] <- "female"
+sex[tit_train$gender == 1] <- "male"
+
+# factor est un type très utilisé lorsque les variables sont des catégories
+# la méthode d'affichage est adaptée aux objects de type "factor"
+plot(factor(sex), 
+     factor(tit_train$survived), 
+     col = c("black","orange"),
+     xlab = "Gender",
+     ylab = "Survival")
+```
+
+
+* Calculer la proportion d'hommes parmi les survivants.  Quelle est la probabilité conditionnelle correspondant ?
+
+```{r}
+#comment: probabilité conditionnelle correspondant => P(homme | survivant)
+ mean( tit_train$gender[tit_train$survived == 1] )
+```
+
+
+
+* Calculer la probabilité de survie d'un individu sachant sa classe à bord (colonnes 7 à 9 dans le tableau de données).
+
+```{r}
+colonnes <- 7:9
+
+# Ecrire une fonction qui retourne la probabilité demandée pour la colonne j
+mean_class <- function(j) {
+    mean( tit_train$survived[tit_train[,j] == 1])
+  }
+
+# appliquer la fonction aux colonnes 7:9
+# help: sapply
+
+prob <- sapply(colonnes, mean_class)
+names(prob) <- names(tit_train[,7:9])
+prob
+```
+
+
+
+
+#### Exercice 2
+
+Dans cet exercice, on construira des prédicteurs s'appuyant sur les probabilités empiriques de survie pour les profils de sexe et d'age. L'idée est très simple. Par exemple, pour prédire la survie d'une femme adulte ou agée, on calculera la probabilité conditionnelle de survie à partir de l'ensemble d'apprentissage (`tit_train`). On prédit la survie si cette probabilité est supérieure à 0.5.  
+
+* Calculer les probabilités de survie sachant les variables `gender` et `child` (4 cas).
+
+```{r}
+## attach permet d'utiliser directement les noms des variables d'un data.frame
+## par exemple, on peut utiliser 'gender' à la place de 'tit_train$gender'
+
+attach(tit_train)
+cat("femmme adulte ou agée :\n") 
+mean(survived[ gender == 0 & (adult == 1 | elder == 1) ])
+cat("homme adulte ou agé :\n")
+mean(survived[ gender == 1 & (adult == 1 | elder == 1) ])
+cat("jeune fille :\n")
+mean(survived[ gender == 0 & child == 1 ])
+cat("jeune garçon :\n")
+mean(survived[gender == 1 & child == 1])
+detach(tit_train)
+```
+
+
+
+
+* Calculer le nombre moyen de prédictions correctes effectuées sur l'ensemble d'apprentissage en considérant les probabilités de survie conditionnelle aux variables `gender` et `child`. Pour cela, on prédit qu'un individu *survit* lorsque la probabilité conditionnelle de survie est supérieure à 0.5.
+
+
+
+```{r}
+
+# Initialisation d'un vecteur vide qui recevra la probabilité de survie de chaque passager
+pred <- NULL
+
+# Récupération du nombre total de passagers (nombre de lignes du tableau)
+n <- nrow(tit_train)
+
+# Boucle : on répète les 3 étapes ci-dessous pour chaque passager i (de 1 jusqu'à n)
+for (i in 1:n){
+  
+  # Étape 1 : On extrait la ligne i complète pour connaître le profil du passager actuel
+  passenger <- tit_train[i,]  
+  
+  # Étape 2 : On compare le sexe (gender) et l'âge (child) de tous les passagers du tableau
+  #           avec ceux du passager i. On obtient une liste de TRUE (même groupe) et FALSE (autre groupe).
+  bool <- tit_train$gender == passenger$gender & tit_train$child == passenger$child 
+  
+  # Étape 3 : On sélectionne uniquement les passagers du même groupe ([bool]),
+  #           on calcule leur taux moyen de survie, et on stocke cette probabilité dans pred[i].
+  pred[i] <- mean(tit_train$survived[bool])
+}
+
+# Calcul de la précision globale (accuracy) :
+# 1. (pred > 0.5) transforme chaque probabilité en décision : TRUE (survie) si > 0.5, FALSE (décès) sinon.
+# 2. tit_train$survived == (pred > 0.5) vérifie si la prédiction correspond à la réalité (TRUE = bon, FALSE = faux).
+# 3. sum(...) compte le nombre de bonnes prédictions, divisé par le nombre total de passagers.
+accuracy <- sum( tit_train$survived == (pred > 0.5) ) / nrow(tit_train)
+cat("Accuracy: ", accuracy)
+
+# Test de vérification fourni par l'énoncé pour valider votre résultat
+if ( round(accuracy, 4) != 0.7821 ){
+  stop("Erreur : Essaie encore !")
+}
+```
+
+
+
+
+
+* Représenter les résultats sous forme de [matrice de confusion](https://fr.wikipedia.org/wiki/Matrice_de_confusion) à l'aide de la fonction `table`.
+
+
+```{r}
+# help: table
+table(tit_train$survived, pred > 0.5 , dnn = c("survie", "prediction empirique"))
+```
+
+
+
+* Calculer les probabilités de survie d'une femme en première et en troisième classe. Idem pour un homme. Quelles sont les probabilités conditionnelles calculées ?
+
+
+```{r}
+attach(tit_train)
+
+# Probabilité conditionnelle : P(survived = 1 | gender = 0, class1 = 1)
+# Filtre les femmes (gender == 0) voyageant en 1re classe (class1 == 1) et calcule leur taux de survie
+cat("Probabilité de survie d'une femme en classe 1 : ")
+mean(survived[ gender == 0 & class1 == 1 ])
+
+# Probabilité conditionnelle : P(survived = 1 | gender = 0, class3 = 1)
+# Filtre les femmes (gender == 0) voyageant en 3e classe (class3 == 1) et calcule leur taux de survie
+cat("Probabilité de survie d'une femme en classe 3 : ")
+mean(survived[ gender == 0 & class3 == 1 ])
+
+# Probabilité conditionnelle : P(survived = 1 | gender = 1, class1 = 1)
+# Filtre les hommes (gender == 1) voyageant en 1re classe (class1 == 1) et calcule leur taux de survie
+cat("Probabilité de survie d'un homme en classe 1 : ")
+mean(survived[ gender == 1 & class1 == 1 ])
+
+# Probabilité conditionnelle : P(survived = 1 | gender = 1, class3 = 1)
+# Filtre les hommes (gender == 1) voyageant en 3e classe (class3 == 1) et calcule leur taux de survie
+cat("Probabilité de survie d'un homme en classe 3 : ")
+mean(survived[ gender == 1 & class3 == 1 ])
+
+detach(tit_train)
+```
+
+
+
+
+* Prédire la survie de chaque passager à partir des fréquences de survie conditionnelle aux variables `gender`, `child`, `class3` (repartir d'un code précédent).
+
+
+```{r}
+
+# help: for (i in 1:n){ body }
+  pred <- NULL
+  n <- nrow(tit_train)
+  
+# Commenter la boucle ligne par ligne  
+  for (i in 1:n){
+    #
+    passenger <- tit_train[i,]  
+    
+    #
+    bool <- tit_train$gender == passenger$gender & tit_train$child == passenger$child & quelque_chose_de_plus
+    
+    #
+    pred[i] <- mean(tit_train$survived[bool])
+  }
+  
+ # résumé des valeurs de prédiction  
+ summary(pred)
+```
+
+
+* Calculer le nombre moyen de prédictions correctes effectuées en considérant les probabilités de survie conditionnelles aux variables `gender`, `child`, `class3`.
+
+```{r}
+# accuracy
+
+  accuracy <- sum(tit_train$survived ==  logical_qui_que_quoi) /nrow(tit_train)
+  cat("Accuracy: ", accuracy,"\n")
+
+  # test
+  if ( round(accuracy, 4) != 0.7936 ){
+    stop("Erreur : Nan Nan Nan, c'est faux !")
+  }
+
+```
+  
+* Représenter les résultats sous forme de matrice de confusion à l'aide de la fonction `table`.
+
+
+
+* Nous souhaitons comparer les prédictions effectuées à l'aide des probabilités empiriques à celles obtenues par des modèles de prédiction probabiliste plus sophistiqués. Pour cela, nous construisons un  modèle de réseau de neurones feed-forward, ayant 3 neurones cachés considéré comme boîte noire dans ce TP. Afin d'améliorer l'optimisation du modèle de réseau de neurones, il peut être intéressant de répéter l'opération plusieurs fois en changeant la valeur de `seed()`. Pour le rendu, on prendra soin de fixer le paramètre `seed` à une valeur particulière.
+
+
+```{r}
+# input : on enleve la variable de survie (premiere colonne)
+x <- tit_train[,-1]
+
+# output : la variable survie (gardée numérique)
+y <- tit_train[,1]
+  
+# On ajuste un réseau de neurones
+# help nnet::nnet
+set.seed(5)
+mod <- nnet::nnet(x, y, size = 3, maxit = 1000, trace = FALSE)
+
+# On calcule les prédictions (probabilités)
+pred.nnet <- predict(mod, x)
+```
+
+
+* À l'aide du vecteur `pred_nnet`, calculer les nombres de prédictions correctes et incorrectes effectuées par le modèle neuronal que vous venez d'ajuster, ainsi que la proportion de bons classements (accuracy).
+
+```{r}
+# commenter
+  pred.survie <- ifelse(pred.nnet > 0.5, 1, 0)
+
+# commenter
+  table(tit_train$survived, change_me , dnn = c("Vrai", "Prédit"))
+
+# commenter le code 
+  accuracy <- sum(tit_train$survived == yes_we_can)/nrow(tit_train)
+  cat("Accuracy: ", accuracy,"\n")
+```
+
+
+
+* Evaluer les différences de prédiction effectuées à l'aide les probabilités empiriques calculées à partir de trois prédicteurs et celles estimées  par le modèle neuronal. Commenter votre résultat. 
+
+* A l'aide d'un graphique, comparer les probabilités empiriques et celles calculées par le réseau de neurones ? Utiliser si possible des couleurs différentes pour les huit groupes de passagers considérés. 
+
+* En utilisant les probabilités empiriques et celles calculées par le réseau de neurones, prédire le nombre (espérance) de femmes, d'hommes, d'enfants survivant à la catastrophe. Note : On utilisera les probabilités plutôt que la classification binaire en survie/non survie. 
+
+* Reprendre la question pour toutes les variables du tableau de données (femmes, hommes, enfants, adultes, personnes agées, classe 1 à 3). Créer un graphique qui résume les résultats pour les 8 variables et les compare aux nombres observés dans les données.
+
+
+* Prédire la survie de chaque passager à partir des fréquences de survie conditionnelles aux variables `gender`, `child`, `adult`, `family`, `class2` `class3`. Expliquer pourquoi on dispose ainsi de toute l'information sur chaque passager. Représenter les résultats sous forme de matrice de confusion et calculer le nombre moyen de prédictions correctes. Discuter les résultats en les comparant à ceux des questions précédentes (3 prédicteurs et réseau de neurones). 
+ 
+ 
+ 
